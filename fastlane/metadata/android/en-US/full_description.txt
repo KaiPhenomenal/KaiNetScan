@@ -1,0 +1,20 @@
+KaiNetScan is a small, open-source network toolbox with no ads and no trackers.
+
+<b>Network</b>
+• Scan your Wi-Fi for devices, with names, open ports and security findings
+• Ping, ping graph, traceroute and open port scanner
+• DNS lookup and reverse lookup, subnet calculator, Wake on LAN
+• Public IP and ISP info
+
+<b>Wi-Fi</b>
+• Wi-Fi analyzer: access points, channel graph, signal history and channel rating with a best-channel suggestion
+• Signal map to find weak spots in your home
+• Share your Wi-Fi with a QR code
+
+<b>Internet</b>
+• Speed test (Cloudflare) with history
+• Network score and camera detection
+
+Themes: system, dark, light and black, with accent colors.
+
+Based on ideas and code from Vernet (Apache-2.0) and WiFiAnalyzer (GPL-3.0). Licensed under GPL-3.0.

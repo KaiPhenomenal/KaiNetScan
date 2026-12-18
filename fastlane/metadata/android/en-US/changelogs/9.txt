@@ -1,0 +1,1 @@
+Wi-Fi scanner, signal map, traceroute, QR sharing, themes, public IP info and device nicknames.
