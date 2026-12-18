@@ -1,0 +1,7 @@
+*.jks
+*.keystore
+*.apk
+*.idsig
+obj/
+out/
+keystore-password.txt
