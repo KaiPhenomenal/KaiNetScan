@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="purple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kai NetScan</title>
+<style>
+:root{--r:16px;--font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+[data-accent=purple]{--h:268}[data-accent=blue]{--h:215}[data-accent=teal]{--h:175}[data-accent=green]{--h:140}[data-accent=orange]{--h:28}[data-accent=pink]{--h:330}
+[data-theme=dark]{--bg:hsl(var(--h) 18% 8%);--card:hsl(var(--h) 16% 13%);--field:hsl(var(--h) 14% 17%);--text:#ece9f2;--sub:#a8a2b8;--line:hsl(var(--h) 12% 22%);--pri:hsl(var(--h) 85% 76%);--onp:hsl(var(--h) 60% 14%);--tonal:hsl(var(--h) 30% 24%);--nav:hsl(var(--h) 18% 10%)}
+[data-theme=black]{--bg:#000;--card:#0e0e12;--field:#17171d;--text:#f1f1f4;--sub:#9c9cab;--line:#25252d;--pri:hsl(var(--h) 85% 76%);--onp:hsl(var(--h) 60% 14%);--tonal:hsl(var(--h) 25% 20%);--nav:#050507}
+[data-theme=light]{--bg:hsl(var(--h) 40% 97%);--card:#fff;--field:hsl(var(--h) 30% 94%);--text:#1b1a22;--sub:#625d72;--line:hsl(var(--h) 20% 86%);--pri:hsl(var(--h) 60% 42%);--onp:#fff;--tonal:hsl(var(--h) 60% 90%);--nav:hsl(var(--h) 40% 95%)}
+:root{--good:#4cd08a;--warn:#f2b44d;--bad:#f0647a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--font);display:flex;min-height:100vh}
+nav{width:230px;background:var(--nav);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 10px 16px}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pri),hsl(calc(var(--h) + 60) 80% 60%));display:block}
+nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--sub);text-decoration:none;cursor:pointer;transition:background .18s,color .18s}
+nav a:hover{background:var(--field);color:var(--text)}
+nav a.on{background:var(--tonal);color:var(--text);font-weight:600}
+nav .sep{height:1px;background:var(--line);margin:10px 6px}
+main{flex:1;padding:26px 30px 60px;max-width:1100px;min-width:0}
+h1{margin:0 0 4px;font-size:24px}
+.sub{color:var(--sub);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--pri)}
+button{background:var(--pri);color:var(--onp);border:0;border-radius:999px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer;transition:transform .12s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.96)}
+button.t{background:var(--tonal);color:var(--text)}
+button.s{padding:6px 14px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.chip{display:inline-block;background:var(--tonal);border-radius:8px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.chip.w{background:color-mix(in srgb,var(--warn) 25%,transparent);color:var(--warn)}
+.chip.g{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good)}
+.bar{height:6px;background:var(--field);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--pri);border-radius:6px;transition:width .3s}
+.dev{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px;border-bottom:1px solid var(--line);cursor:pointer;animation:in .35s both}
+.dev:hover{background:var(--field)}
+.dev:last-child{border:0}
+.dev b{font-size:15px}.dev .m{color:var(--sub);font-size:12.5px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-weight:600;font-size:12.5px}
+pre{background:var(--field);border-radius:12px;padding:14px;overflow:auto;margin:0;font:13px/1.5 Consolas,monospace;white-space:pre-wrap}
+canvas{width:100%;display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--field);border-radius:14px;padding:14px}.tile small{color:var(--sub)}.tile div{font-size:26px;font-weight:700}
+.big{font-size:64px;font-weight:800;text-align:center;margin:10px 0}
+.err{color:var(--bad)}.muted{color:var(--sub)}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:9;animation:fade .2s}
+.modal>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(520px,92vw);max-height:90vh;overflow:auto;animation:in .25s}
+@keyframes fade{from{opacity:0}}
+.dots{display:flex;gap:8px;flex-wrap:wrap}.dots span{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.dots span.on{border-color:var(--text)}
+@media(max-width:760px){body{flex-direction:column}nav{width:auto;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px}.brand{width:100%}main{padding:18px 14px}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const TOKEN="__TOKEN__";
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem("kns."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("kns."+k,JSON.stringify(v))}catch(e){}}};
+async function api(path,opt={}){const r=await fetch("/api/"+path,{...opt,headers:{"X-Token":TOKEN,...(opt.headers||{})}});if(!r.ok)throw new Error("request failed ("+r.status+")");return r.json()}
+async function stream(path,onMsg,signal){
+  const r=await fetch("/api/"+path,{headers:{"X-Token":TOKEN},signal});
+  if(!r.ok)throw new Error("request failed ("+r.status+")");
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf("\n"))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(l.trim())onMsg(JSON.parse(l))}}
+}
+// theme
+function applyTheme(){document.documentElement.dataset.theme=LS.get("theme","dark");document.documentElement.dataset.accent=LS.get("accent","purple")}
+applyTheme();
+// nav
+const PAGES=[["devices","Devices","◎"],["wifi","Wi-Fi analyzer","◔"],["speed","Speed test","↯"],["ping","Ping","●"],["trace","Traceroute","⇢"],["ports","Port scanner","▦"],["dns","DNS","@"],["subnet","Subnet calculator","⁄"],["wol","Wake on LAN","⏻"],["settings","Settings","⚙"]];
+let cleanup=null;
+function drawNav(cur){$("#nav").innerHTML='<div class="brand"><i></i>Kai NetScan</div>'+PAGES.map(([k,n,i])=>(k=="settings"?'<div class="sep"></div>':'')+`<a data-k="${k}" class="${k==cur?"on":""}" href="#${k}"><span>${i}</span>${n}</a>`).join("")}
+let INFO={ifaces:[]};
+function route(){
+  if(cleanup){try{cleanup()}catch(e){}cleanup=null}
+  const [k,qs]=(location.hash.slice(1)||"devices").split("?");const p=new URLSearchParams(qs||"");
+  const pg=P[k]||P.devices;drawNav(P[k]?k:"devices");const m=$("#main");m.innerHTML="";pg(m,p);window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+const head=(t,s)=>`<h1>${t}</h1><p class="sub">${s}</p>`;
+function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--tonal);padding:10px 18px;border-radius:999px;z-index:20;animation:in .2s";document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast("Copied"))}
+
+const P={};
+// ---------- Devices ----------
+P.devices=(m)=>{
+  const nick=LS.get("nick",{}),trust=LS.get("trust",{});
+  m.innerHTML=head("Devices","Find everything connected to your network.")+`
+  <div class="card"><div class="row"><select id="if" style="min-width:230px"></select><input id="cidr" value="${esc(LS.get("cidr",""))}" placeholder="192.168.1.0/24" style="width:170px">
+  <label class="muted"><input type="checkbox" id="dp" ${LS.get("deep",true)?"checked":""}> check open ports</label>
+  <button id="go">Scan network</button><button id="csv" class="t" disabled>Export CSV</button></div>
+  <div class="bar" style="margin-top:14px"><div id="pb" style="width:0"></div></div><div id="st" class="muted" style="margin-top:8px">Ready.</div></div>
+  <div class="card" id="list" style="padding:0;display:none"></div>`;
+  const sel=$("#if");sel.innerHTML=INFO.ifaces.map(i=>`<option value="${i.cidr}">${esc(i.name)} · ${i.ip}</option>`).join("")+'<option value="">Custom range…</option>';
+  if(!$("#cidr").value&&INFO.ifaces[0])$("#cidr").value=INFO.ifaces[0].cidr;
+  sel.onchange=()=>{if(sel.value)$("#cidr").value=sel.value};
+  let devs=[],ctl=null;
+  const key=d=>d.mac||d.ip;
+  const nameOf=d=>nick[key(d)]||d.host||(d.vendor?d.vendor:(d.random?"Randomized MAC (likely)":"Unknown device"));
+  function row(d,i){
+    const ps=(d.ports||[]).map(p=>`<span class="chip">${p.port}${p.name?" · "+esc(p.name.split(" ")[0]):""}</span>`).join("");
+    const tags=[d.me?'<span class="chip g">This PC</span>':"",trust[key(d)]?'<span class="chip g">Trusted</span>':"",d.random?'<span class="chip">Randomized MAC</span>':"",(d.findings||[]).length?`<span class="chip w">${d.findings.length} finding${d.findings.length>1?"s":""}</span>`:""].join("");
+    return `<div class="dev" data-i="${i}"><div><b>${esc(nameOf(d))}</b> ${tags}<div class="m">${d.ip}${d.mac?" · "+d.mac:""}${d.vendor&&nameOf(d)!==d.vendor?" · "+esc(d.vendor):""}${d.kind?" · "+esc(d.kind):""}</div><div>${ps}</div></div><div class="m">${d.rtt?d.rtt.toFixed(0)+" ms":""}</div></div>`}
+  function render(){const l=$("#list");l.style.display=devs.length?"block":"none";l.innerHTML=devs.map(row).join("");
+    l.querySelectorAll(".dev").forEach(e=>e.onclick=()=>detail(devs[e.dataset.i]));$("#csv").disabled=!devs.length}
+  function detail(d){
+    const k=key(d),mo=document.createElement("div");mo.className="modal";
+    mo.innerHTML=`<div><h2 style="margin:0 0 4px">${esc(nameOf(d))}</h2><div class="muted">${d.ip}${d.mac?" · "+d.mac:""}</div>
+    <div style="margin:14px 0"><div class="muted">Nickname</div><input id="nk" value="${esc(nick[k]||"")}" placeholder="e.g. Sora's phone" style="width:100%"></div>
+    <label><input type="checkbox" id="tr" ${trust[k]?"checked":""}> Mark as trusted</label>
+    <table style="margin-top:12px"><tr><td class="muted">Type</td><td>${esc(d.kind||"Unknown")}</td></tr><tr><td class="muted">Hostname</td><td>${esc(d.host||"—")}</td></tr><tr><td class="muted">Vendor</td><td>${esc(d.vendor||(d.random?"Hidden (randomized MAC)":"Unknown"))}</td></tr><tr><td class="muted">Response</td><td>${d.rtt?d.rtt.toFixed(0)+" ms":"No ping reply"}</td></tr></table>
+    ${(d.ports||[]).length?'<div style="margin-top:10px">'+d.ports.map(p=>`<span class="chip">${p.port} · ${esc(p.name||"")}</span>`).join("")+"</div>":""}
+    ${(d.findings||[]).map(f=>`<div class="chip w" style="display:block;margin-top:6px;white-space:normal">⚠ ${esc(f)}</div>`).join("")}
+    <div class="row" style="margin-top:16px"><button class="s t" id="a1">Ping</button><button class="s t" id="a2">Port scan</button><button class="s t" id="a3">Traceroute</button>${d.mac?'<button class="s t" id="a4">Wake on LAN</button>':""}<button class="s t" id="a5">Copy IP</button></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="t" id="cl">Close</button><button id="sv">Save</button></div></div>`;
+    document.body.appendChild(mo);
+    mo.onclick=e=>{if(e.target==mo)mo.remove()};
+    const go=h=>()=>{mo.remove();location.hash=h};
+    $("#a1",mo).onclick=go("ping?host="+d.ip);$("#a2",mo).onclick=go("ports?host="+d.ip);$("#a3",mo).onclick=go("trace?host="+d.ip);
+    if(d.mac)$("#a4",mo).onclick=go("wol?mac="+d.mac);$("#a5",mo).onclick=()=>copy(d.ip);$("#cl",mo).onclick=()=>mo.remove();
+    $("#sv",mo).onclick=()=>{const v=$("#nk",mo).value.trim();if(v)nick[k]=v;else delete nick[k];if($("#tr",mo).checked)trust[k]=1;else delete trust[k];LS.set("nick",nick);LS.set("trust",trust);mo.remove();render()};
+  }
+  $("#go").onclick=async()=>{
+    if(ctl){ctl.abort();ctl=null;$("#go").textContent="Scan network";return}
+    const cidr=$("#cidr").value.trim();LS.set("cidr",cidr);LS.set("deep",$("#dp").checked);
+    devs=[];render();ctl=new AbortController();$("#go").textContent="Stop";$("#st").textContent="Scanning…";$("#pb").style.width="2%";
+    try{await stream(`scan?cidr=${encodeURIComponent(cidr)}&ports=${$("#dp").checked?1:0}`,x=>{
+      if(x.type=="progress"){$("#pb").style.width=(x.done/x.total*70)+"%";$("#st").textContent=`Checking addresses… ${x.done}/${x.total}`}
+      else if(x.type=="found"){$("#st").textContent=`Found ${x.count} devices. Gathering details…`;$("#pb").style.width="75%"}
+      else if(x.type=="device"){devs.push(x);devs.sort((a,b)=>a.ip.split(".").reduce((s,n)=>s*256+ +n,0)-b.ip.split(".").reduce((s,n)=>s*256+ +n,0));render();$("#pb").style.width=(75+25*devs.length/Math.max(1,x.count||devs.length))+"%"}
+      else if(x.type=="error"){$("#st").innerHTML='<span class="err">'+esc(x.msg)+"</span>"}
+      else if(x.type=="done"){$("#pb").style.width="100%";$("#st").textContent=`Done. ${devs.length} devices found.`}
+    },ctl.signal)}catch(e){if(e.name!="AbortError")$("#st").innerHTML='<span class="err">'+esc(e.message)+"</span>";else $("#st").textContent="Stopped."}
+    ctl=null;$("#go").textContent="Scan network"};
+  $("#csv").onclick=()=>{const rows=[["Name","IP","MAC","Vendor","Type","Open ports"],...devs.map(d=>[nameOf(d),d.ip,d.mac,d.vendor,d.kind,(d.ports||[]).map(p=>p.port).join(" ")])];
+    const csv=rows.map(r=>r.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="devices.csv";a.click()};
+  cleanup=()=>{if(ctl)ctl.abort()};
+};
+// ---------- Wi-Fi ----------
+P.wifi=(m)=>{
+  m.innerHTML=head("Wi-Fi analyzer","Nearby networks, channel usage and the best channel for your router.")+`<div class="card"><div class="row"><button id="go">Scan Wi-Fi</button><span class="muted" id="st">Needs a Wi-Fi adapter. Windows may ask for Location access.</span></div></div><div id="out"></div>`;
+  $("#go").onclick=async()=>{
+    $("#st").textContent="Scanning…";
+    try{const r=await api("wifi");if(r.error){$("#st").innerHTML='<span class="err">'+esc(r.error)+"</span>";return}
+      const n=(r.networks||[]).sort((a,b)=>(b.signal||0)-(a.signal||0));$("#st").textContent=n.length+" access points found.";
+      const use={};n.forEach(x=>{if(x.channel)use[x.channel]=(use[x.channel]||0)+1});
+      const score=ch=>{let s=0;n.forEach(x=>{if(x.band&&x.band.startsWith("2.4")&&x.channel){const d=Math.abs(x.channel-ch);if(d<5)s+=(x.signal||0)*(5-d)/5}});return s};
+      const best=[1,6,11].map(c=>[c,score(c)]).sort((a,b)=>a[1]-b[1])[0][0];
+      const chans=[...new Set(n.map(x=>x.channel).filter(Boolean))].sort((a,b)=>a-b);
+      $("#out").innerHTML=`<div class="card"><b>Best 2.4 GHz channel: ${best}</b><div class="muted">Least overlap with the networks around you (channels 1, 6 and 11 don't overlap each other).</div></div>
+      <div class="card"><b>Channel usage</b><div style="margin-top:10px">${chans.map(c=>`<div class="row" style="margin:4px 0"><span style="width:56px" class="muted">Ch ${c}</span><div class="bar" style="flex:1"><div style="width:${use[c]/Math.max(...Object.values(use))*100}%"></div></div><span style="width:24px;text-align:right">${use[c]}</span></div>`).join("")}</div></div>
+      <div class="card" style="overflow:auto"><table><tr><th>Network</th><th>Signal</th><th>Ch</th><th>Band</th><th>Security</th><th>Vendor</th></tr>${n.map(x=>`<tr><td><b>${esc(x.ssid||"(hidden)")}</b><div class="muted" style="font-size:12px">${esc(x.bssid)}</div></td><td style="min-width:110px"><div class="bar"><div style="width:${x.signal||0}%"></div></div><span class="muted">${x.signal||0}%</span></td><td>${x.channel||""}</td><td>${esc(x.band||"")}</td><td>${esc(x.auth||"")}</td><td class="muted">${esc(x.vendor||"")}</td></tr>`).join("")}</table></div>`;
+    }catch(e){$("#st").innerHTML='<span class="err">'+esc(e.message)+"</span>"}};
+};
+// ---------- Speed ----------
+P.speed=(m)=>{
+  m.innerHTML=head("Speed test","Download, upload and latency against Cloudflare.")+`<div class="card"><div class="big" id="big">—</div><div class="muted" style="text-align:center" id="ph">Press start</div><div class="row" style="justify-content:center;margin-top:12px"><button id="go">Start test</button></div></div>
+  <div class="tiles" style="margin-bottom:14px"><div class="tile"><small>Ping</small><div id="t1">—</div></div><div class="tile"><small>Jitter</small><div id="t2">—</div></div><div class="tile"><small>Download</small><div id="t3">—</div></div><div class="tile"><small>Upload</small><div id="t4">—</div></div></div>
+  <div class="card" id="ipc"><b>Your connection</b><div class="muted" id="ip">Looking up…</div></div><div class="card"><b>What this connection can handle</b><div id="can" class="muted">Run a test to see.</div></div><div class="card"><b>History</b><div id="hist"></div></div>`;
+  const hist=()=>{const h=LS.get("speedh",[]);$("#hist").innerHTML=h.length?`<table><tr><th>When</th><th>Ping</th><th>Down</th><th>Up</th></tr>${h.map(x=>`<tr><td>${new Date(x.t).toLocaleString()}</td><td>${x.p} ms</td><td>${x.d} Mbps</td><td>${x.u} Mbps</td></tr>`).join("")}</table>`:'<span class="muted">No tests yet.</span>'};hist();
+  fetch("https://ipwho.is/").then(r=>r.json()).then(j=>{$("#ip").textContent=`${j.ip} · ${j.connection?.isp||""} · ${j.city||""}, ${j.country||""}`}).catch(()=>$("#ip").textContent="Could not look up public IP (offline or blocked).");
+  let stop=false;
+  const D="https://speed.cloudflare.com/__down?bytes=",U="https://speed.cloudflare.com/__up";
+  async function lat(){const a=[];for(let i=0;i<8;i++){const t=performance.now();await fetch(D+"0&r="+Math.random(),{cache:"no-store"});a.push(performance.now()-t)}
+    a.sort((x,y)=>x-y);const k=a.slice(0,6);const avg=k.reduce((s,x)=>s+x,0)/k.length;const jit=k.slice(1).reduce((s,x,i)=>s+Math.abs(x-k[i]),0)/(k.length-1);return[avg,jit]}
+  async function down(){let bytes=0,t0=performance.now(),end=t0+8000;const ws=[];
+    for(let i=0;i<4;i++)ws.push((async()=>{while(performance.now()<end&&!stop){const r=await fetch(D+"25000000&r="+Math.random(),{cache:"no-store"});const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;bytes+=value.length;const mb=bytes*8/((performance.now()-t0)/1000)/1e6;$("#big").textContent=mb.toFixed(1);if(performance.now()>end||stop){rd.cancel();break}}}})());
+    await Promise.all(ws);return bytes*8/((performance.now()-t0)/1000)/1e6}
+  async function up(){let bytes=0,t0=performance.now(),end=t0+7000;const blob=new Blob([new Uint8Array(2e6)]);const ws=[];
+    for(let i=0;i<3;i++)ws.push((async()=>{while(performance.now()<end&&!stop){await fetch(U,{method:"POST",body:blob,cache:"no-store"});bytes+=blob.size;$("#big").textContent=(bytes*8/((performance.now()-t0)/1000)/1e6).toFixed(1)}})());
+    await Promise.all(ws);return bytes*8/((performance.now()-t0)/1000)/1e6}
+  $("#go").onclick=async()=>{const b=$("#go");if(b.dataset.run){stop=true;return}b.dataset.run=1;stop=false;b.textContent="Stop";
+    try{$("#ph").textContent="Measuring latency…";const[p,j]=await lat();$("#t1").textContent=p.toFixed(0)+" ms";$("#t2").textContent=j.toFixed(1)+" ms";
+      $("#ph").textContent="Download…";const d=await down();$("#t3").textContent=d.toFixed(1);$("#big").textContent=d.toFixed(1);
+      $("#ph").textContent="Upload…";const u=await up();$("#t4").textContent=u.toFixed(1);$("#big").textContent=d.toFixed(1);$("#ph").textContent="Done (Mbps, download shown)";
+      const h=LS.get("speedh",[]);h.unshift({t:Date.now(),p:p.toFixed(0),d:d.toFixed(1),u:u.toFixed(1)});LS.set("speedh",h.slice(0,10));hist();
+      const ok=(n,need)=>`<div>${d>=need?"✅":"⚠️"} ${n} <span class="muted">(needs ~${need} Mbps)</span></div>`;
+      $("#can").innerHTML=ok("HD video calls",3)+ok("1080p streaming",8)+ok("4K streaming",25)+`<div>${p<40&&j<15?"✅":"⚠️"} Online gaming <span class="muted">(ping under 40 ms, low jitter)</span></div>`+ok("Large game downloads",100);
+    }catch(e){$("#ph").innerHTML='<span class="err">'+esc(e.message)+" — are you online?</span>"}
+    delete b.dataset.run;b.textContent="Start test"};
+  cleanup=()=>{stop=true};
+};
+// ---------- Ping ----------
+P.ping=(m,p)=>{
+  m.innerHTML=head("Ping","Live latency graph.")+`<div class="card"><div class="row"><input id="h" value="${esc(p.get("host")||LS.get("pinghost","1.1.1.1"))}" style="width:260px"><button id="go">Start</button></div></div>
+  <div class="card"><canvas id="cv" height="220"></canvas><div class="tiles" style="margin-top:12px"><div class="tile"><small>Last</small><div id="a">—</div></div><div class="tile"><small>Min / Avg / Max</small><div id="b" style="font-size:18px">—</div></div><div class="tile"><small>Loss</small><div id="c">—</div></div></div></div>`;
+  let run=false,data=[],sent=0,lost=0;
+  function draw(){const cv=$("#cv"),w=cv.width=cv.clientWidth*devicePixelRatio,h=cv.height=220*devicePixelRatio,x=cv.getContext("2d");x.clearRect(0,0,w,h);
+    const st=getComputedStyle(document.documentElement),pri=st.getPropertyValue("--pri").trim()||"#b08cff",ln=st.getPropertyValue("--line").trim();
+    const vals=data.filter(v=>v!=null),mx=Math.max(20,...vals)*1.15;x.strokeStyle=ln;x.fillStyle=st.getPropertyValue("--sub");x.font=11*devicePixelRatio+"px sans-serif";
+    for(let i=0;i<=4;i++){const y=h-16*devicePixelRatio-(h-30*devicePixelRatio)*i/4;x.beginPath();x.moveTo(40*devicePixelRatio,y);x.lineTo(w,y);x.stroke();x.fillText((mx*i/4).toFixed(0),2,y+4)}
+    const L=60,n=data.slice(-L),sx=(w-50*devicePixelRatio)/(L-1);x.strokeStyle=pri;x.lineWidth=2.5*devicePixelRatio;x.beginPath();let f=true;
+    n.forEach((v,i)=>{if(v==null)return;const X=45*devicePixelRatio+i*sx,Y=h-16*devicePixelRatio-(h-30*devicePixelRatio)*v/mx;if(f){x.moveTo(X,Y);f=false}else x.lineTo(X,Y)});x.stroke();
+    x.fillStyle="#f0647a";n.forEach((v,i)=>{if(v==null)x.fillRect(45*devicePixelRatio+i*sx-2,h-22*devicePixelRatio,4*devicePixelRatio,10*devicePixelRatio)})}
+  async function loop(){const h=$("#h").value.trim();LS.set("pinghost",h);
+    while(run){sent++;try{const r=await api("ping?host="+encodeURIComponent(h));if(r.ok){data.push(r.ms);$("#a").textContent=r.ms.toFixed(0)+" ms"}else{lost++;data.push(null);$("#a").textContent="timeout"}}catch(e){lost++;data.push(null)}
+      const v=data.filter(x=>x!=null);if(v.length)$("#b").textContent=[Math.min(...v),v.reduce((s,x)=>s+x,0)/v.length,Math.max(...v)].map(x=>x.toFixed(0)).join(" / ");$("#c").textContent=(lost/sent*100).toFixed(0)+"%";draw();await new Promise(r=>setTimeout(r,600))}}
+  $("#go").onclick=()=>{if(run){run=false;$("#go").textContent="Start"}else{run=true;data=[];sent=lost=0;$("#go").textContent="Stop";loop()}};
+  if(p.get("host")){$("#go").click()}draw();cleanup=()=>{run=false};
+};
+// ---------- Traceroute ----------
+P.trace=(m,p)=>{
+  m.innerHTML=head("Traceroute","See each hop between you and a host.")+`<div class="card"><div class="row"><input id="h" value="${esc(p.get("host")||"1.1.1.1")}" style="width:260px"><button id="go">Trace</button></div></div><div class="card"><pre id="o">Ready.</pre></div>`;
+  let ctl;$("#go").onclick=async()=>{if(ctl){ctl.abort();return}ctl=new AbortController();$("#go").textContent="Stop";$("#o").textContent="";
+    try{await stream("trace?host="+encodeURIComponent($("#h").value.trim()),x=>{if(x.line)$("#o").textContent+=x.line+"\n"},ctl.signal)}catch(e){if(e.name!="AbortError")$("#o").textContent+=e.message}ctl=null;$("#go").textContent="Trace"};
+  if(p.get("host"))$("#go").click();cleanup=()=>{if(ctl)ctl.abort()};
+};
+// ---------- Ports ----------
+P.ports=(m,p)=>{
+  m.innerHTML=head("Port scanner","Find open TCP ports on a host. Only scan machines you own or may test.")+`<div class="card"><div class="row"><input id="h" value="${esc(p.get("host")||"")}" placeholder="192.168.1.1 or example.com" style="width:260px"><select id="r"><option value="common">Common ports</option><option value="1-1024">1–1024</option><option value="1-10000">1–10000</option><option value="1-65535">All (slow)</option></select><button id="go">Scan</button></div><div class="bar" style="margin-top:14px"><div id="pb" style="width:0"></div></div><div id="st" class="muted" style="margin-top:8px">Ready.</div></div><div class="card" id="res" style="display:none"></div>`;
+  let ctl,found=[];$("#go").onclick=async()=>{if(ctl){ctl.abort();return}ctl=new AbortController();found=[];$("#go").textContent="Stop";$("#res").style.display="none";$("#st").textContent="Scanning…";
+    try{await stream(`ports?host=${encodeURIComponent($("#h").value.trim())}&range=${$("#r").value}`,x=>{
+      if(x.error)$("#st").innerHTML='<span class="err">'+esc(x.error)+"</span>";
+      if(x.total)$("#pb").style.width=x.done/x.total*100+"%";
+      if(x.port){found.push(x);found.sort((a,b)=>a.port-b.port);$("#res").style.display="block";$("#res").innerHTML=`<table><tr><th>Port</th><th>Service</th></tr>${found.map(f=>`<tr><td><b>${f.port}</b></td><td>${esc(f.name||"unknown")}</td></tr>`).join("")}</table>`}
+      if(x.finished)$("#st").textContent=found.length?`${found.length} open ports.`:"No open ports found."},ctl.signal)}catch(e){if(e.name!="AbortError")$("#st").innerHTML='<span class="err">'+esc(e.message)+"</span>";else $("#st").textContent="Stopped."}ctl=null;$("#go").textContent="Scan"};
+  if(p.get("host"))$("#go").click();cleanup=()=>{if(ctl)ctl.abort()};
+};
+// ---------- DNS ----------
+P.dns=(m)=>{
+  m.innerHTML=head("DNS tools","Look up records, or reverse-look-up an IP.")+`<div class="card"><div class="row"><input id="n" placeholder="example.com or 8.8.8.8" style="width:260px"><select id="t">${["A","AAAA","MX","NS","TXT","CNAME","PTR"].map(x=>`<option>${x}</option>`).join("")}</select><button id="go">Lookup</button></div></div><div class="card"><pre id="o">Ready.</pre></div>`;
+  $("#go").onclick=async()=>{const r=await api(`dns?name=${encodeURIComponent($("#n").value.trim())}&type=${$("#t").value}`).catch(e=>({error:e.message}));$("#o").textContent=r.error?r.error:(r.records||[]).join("\n")||"No records."};
+  $("#n").onkeydown=e=>{if(e.key=="Enter")$("#go").click()};
+};
+// ---------- Subnet ----------
+P.subnet=(m)=>{
+  m.innerHTML=head("Subnet calculator","Enter an IPv4 address with a prefix.")+`<div class="card"><div class="row"><input id="c" value="192.168.1.10/24" style="width:220px"><button id="go">Calculate</button></div></div><div class="card"><table id="o"></table></div>`;
+  const ip=u=>[u>>>24,(u>>>16)&255,(u>>>8)&255,u&255].join("."),pa=s=>s.split(".").reduce((a,n)=>a*256+ +n,0);
+  const calc=()=>{const [a,b]=$("#c").value.trim().split("/"),n=+b;if(!/^\d+\.\d+\.\d+\.\d+$/.test(a)||!(n>=0&&n<=32)||a.split(".").some(x=>+x>255)){$("#o").innerHTML='<tr><td class="err">Use a format like 192.168.1.10/24</td></tr>';return}
+    const mask=n==0?0:(0xFFFFFFFF<<(32-n))>>>0,net=(pa(a)&mask)>>>0,bc=(net|(~mask>>>0))>>>0,cnt=n>=31?(n==32?1:2):Math.pow(2,32-n)-2;
+    const r=[["Network",ip(net)+"/"+n],["Netmask",ip(mask)],["Wildcard",ip(~mask>>>0)],["Broadcast",ip(bc)],["First host",ip(n>=31?net:net+1)],["Last host",ip(n>=31?bc:bc-1)],["Usable hosts",cnt.toLocaleString()]];
+    $("#o").innerHTML=r.map(x=>`<tr><td class="muted">${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join("")};
+  $("#go").onclick=calc;$("#c").onkeydown=e=>{if(e.key=="Enter")calc()};calc();
+};
+// ---------- WoL ----------
+P.wol=(m,p)=>{
+  m.innerHTML=head("Wake on LAN","Turn on a computer that has Wake on LAN enabled.")+`<div class="card"><div class="row"><input id="mac" value="${esc(p.get("mac")||"")}" placeholder="AA:BB:CC:DD:EE:FF" style="width:220px"><input id="nm" placeholder="Name (to save)" style="width:170px"><button id="go">Send</button><button id="sv" class="t">Save</button></div><div id="st" class="muted" style="margin-top:8px"></div></div><div class="card"><b>Saved machines</b><div id="l"></div></div>`;
+  const list=()=>{const l=LS.get("wol",[]);$("#l").innerHTML=l.length?l.map((x,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="flex:1">${esc(x.n)} <span class="muted">${esc(x.m)}</span></b><button class="s" data-w="${i}">Wake</button><button class="s t" data-d="${i}">Remove</button></div>`).join(""):'<div class="muted">None saved.</div>';
+    $("#l").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{$("#mac").value=l[b.dataset.w].m;send()});$("#l").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{l.splice(b.dataset.d,1);LS.set("wol",l);list()})};list();
+  async function send(){const r=await api("wol",{method:"POST",body:JSON.stringify({mac:$("#mac").value})}).catch(e=>({error:e.message}));$("#st").innerHTML=r.error?'<span class="err">'+esc(r.error)+"</span>":`Magic packet sent (${r.sent} routes). The PC should wake in a few seconds.`}
+  $("#go").onclick=send;$("#sv").onclick=()=>{const l=LS.get("wol",[]);if($("#mac").value){l.push({n:$("#nm").value||"Machine",m:$("#mac").value});LS.set("wol",l);list()}};
+};
+// ---------- Settings ----------
+P.settings=(m)=>{
+  const accs=["purple","blue","teal","green","orange","pink"];
+  m.innerHTML=head("Settings","Look and feel.")+`<div class="card"><b>Theme</b><div class="row" style="margin-top:10px">${["dark","black","light"].map(t=>`<button class="${LS.get("theme","dark")==t?"":"t"}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div></div>
+  <div class="card"><b>Accent color</b><div class="dots" style="margin-top:12px">${accs.map(a=>`<span data-a="${a}" class="${LS.get("accent","purple")==a?"on":""}" style="background:hsl(${{purple:268,blue:215,teal:175,green:140,orange:28,pink:330}[a]} 80% 62%)"></span>`).join("")}</div></div>
+  <div class="card"><b>About</b><p class="muted">Kai NetScan for PC. A portable build of the Android app: one file, nothing to install. It only talks to your own network, plus Cloudflare for the speed test and ipwho.is for your public IP. No ads, no trackers. Licensed GPL-3.0; includes the vendor list from WiFiAnalyzer (GPL-3.0). Built with AI assistance.</p></div>`;
+  m.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{LS.set("theme",b.dataset.t);applyTheme();route()});
+  m.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{LS.set("accent",b.dataset.a);applyTheme();route()});
+};
+setInterval(()=>api("hb").catch(()=>{}),5000);api("hb").catch(()=>{});
+api("info").then(i=>{INFO=i}).catch(()=>{}).finally(route);
+</script>
+</body>
+</html>
