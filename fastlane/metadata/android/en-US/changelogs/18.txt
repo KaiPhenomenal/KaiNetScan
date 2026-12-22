@@ -1,0 +1,2 @@
+Map: new my-location button that smoothly zooms in on you (like Google Maps), closer first zoom, and Follow me now does the same.
+Scan for devices: new header card with a progress bar, found / scanned / time stats and the address range being scanned.

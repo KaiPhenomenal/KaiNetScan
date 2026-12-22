@@ -1,0 +1,1 @@
+Map: the my-location button and the first fix now zoom all the way in to building level with a smooth zoom animation. Maximum map zoom raised a little.

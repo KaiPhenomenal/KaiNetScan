@@ -1,0 +1,1 @@
+Your position on the trip map no longer jumps around when standing still.

@@ -1,0 +1,2 @@
+Updated to target the latest Android version, so Play Protect no longer shows the "built for an older version of Android" warning on new phones.
+Layout now respects the status bar and gesture bar on Android 15 and newer.

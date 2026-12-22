@@ -20,7 +20,7 @@ public class Main extends Activity {
   static int alpha(int c,int a){ return (c&0x00ffffff)|(a<<24); }
   static Main I; float d; final Handler h=new Handler(Looper.getMainLooper());
   static final ExecutorService POOL=Executors.newFixedThreadPool(64,new ThreadFactory(){ public Thread newThread(Runnable r){ Thread t=new Thread(r); t.setDaemon(true); return t; }});
-  final ArrayList<Page> stack=new ArrayList<Page>(); FrameLayout stage; LinearLayout bar,nav; TextView barTitle; Page homePage,settingsPage; int tab=0;
+  final ArrayList<Page> stack=new ArrayList<Page>(); FrameLayout stage; LinearLayout bar,nav; TextView barTitle; Page homePage,settingsPage; Page[] tabs; Ico[] navIco; int tab=0;
 
   int dp(float v){ return (int)(v*d+.5f); }
   GradientDrawable rr(int color,float r){ GradientDrawable g=new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(r)); return g; }
@@ -85,21 +85,38 @@ public class Main extends Activity {
     stage=new FrameLayout(this);
     nav=new LinearLayout(this); nav.setBackgroundColor(NAV); nav.setPadding(dp(8),dp(8),dp(8),dp(10));
     root.addView(bar); root.addView(stage,new LinearLayout.LayoutParams(-1,0,1)); root.addView(nav);
+    rootView=root;
+    root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener(){ public WindowInsets onApplyWindowInsets(View v,WindowInsets in){
+      inL=in.getSystemWindowInsetLeft(); inT=in.getSystemWindowInsetTop(); inR=in.getSystemWindowInsetRight(); inB=in.getSystemWindowInsetBottom();
+      applyInsets(); return in; }});
     setContentView(root);
-    homePage=new HomePage(); settingsPage=new SettingsPage();
-    String[] names={"\u2302  Home","\u2699  Settings"};
-    for(int i=0;i<2;i++){ final int n=i; TextView t=text(names[i],14,TEXT,true); t.setGravity(Gravity.CENTER); t.setPadding(0,dp(12),0,dp(12));
-      t.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ selectTab(n); }}); nav.addView(t,new LinearLayout.LayoutParams(0,-2,1)); }
+    homePage=new HomePage(); settingsPage=new SettingsPage(); tabs=new Page[]{homePage,new ToolsPage(),new MapPage(),new MobileTab(),settingsPage};
+    String[] names={"Home","Tools","Map","Mobile","Settings"}; int[] icos={Ico.HOME,Ico.TOOLS,Ico.PIN,Ico.TOWER,Ico.GEAR}; navIco=new Ico[5];
+    for(int i=0;i<5;i++){ final int n=i; LinearLayout t=new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL); t.setGravity(Gravity.CENTER); t.setPadding(0,dp(8),0,dp(8));
+      navIco[i]=new Ico(this,icos[i],SUB); t.addView(navIco[i],new LinearLayout.LayoutParams(dp(24),dp(24)));
+      TextView l=text(names[i],10.5f,SUB,true); l.setGravity(Gravity.CENTER); l.setMaxLines(1); t.addView(l,lp(-2,-2,2));
+      t.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ selectTab(n); }});
+      LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1); p.leftMargin=dp(2); p.rightMargin=dp(2); nav.addView(t,p); }
+    backCallback();
     if(checkSelfPermission("android.permission.ACCESS_FINE_LOCATION")!=0)requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"},1);
+    Mon.start(this);
     selectTab(startTab); boolean fresh=startTab==0; startTab=0;
     if(fresh&&Store.auto()&&b==null)push(new DevicesPage());
   }
+  // Android 15+ draws apps edge-to-edge when targetSdk >= 35, so keep content clear of the system bars.
+  LinearLayout rootView; int inL,inT,inR,inB;
+  void applyInsets(){
+    if(rootView==null)return; boolean navOn=nav.getVisibility()==View.VISIBLE;
+    rootView.setPadding(inL,inT,inR,navOn?0:inB);
+    nav.setPadding(dp(8),dp(8),dp(8),dp(10)+inB);
+  }
+  static String ver(){ try{ return I.getPackageManager().getPackageInfo(I.getPackageName(),0).versionName; }catch(Exception e){ return ""; } }
   Page top(){ return stack.get(stack.size()-1); }
   void present(Page p){ present(p,0); }
   void present(Page p,int dir){
     stage.removeAllViews(); stage.addView(p.sv); boolean sub=stack.size()>1;
-    bar.setVisibility(sub?View.VISIBLE:View.GONE); nav.setVisibility(sub?View.GONE:View.VISIBLE); barTitle.setText(p.title);
-    if(!sub)for(int i=0;i<2;i++){ TextView t=(TextView)nav.getChildAt(i); t.setBackground(rr(i==tab?TONAL:0,20)); t.setAlpha(i==tab?1f:.65f); }
+    bar.setVisibility(sub?View.VISIBLE:View.GONE); nav.setVisibility(sub?View.GONE:View.VISIBLE); barTitle.setText(p.title); applyInsets();
+    if(!sub)for(int i=0;i<5;i++){ LinearLayout t=(LinearLayout)nav.getChildAt(i); boolean on=i==tab; t.setBackground(rr(on?TONAL:0,20)); navIco[i].setColor(on?ONT:SUB); ((TextView)t.getChildAt(1)).setTextColor(on?ONT:SUB); }
     if(!p.inited){ p.inited=true; p.init(); } p.open();
     p.sv.animate().cancel(); p.sv.setAlpha(0f); p.sv.setTranslationX(dir*dp(48));
     p.sv.animate().alpha(1f).translationX(0).setDuration(240).setInterpolator(new DecelerateInterpolator(2f)).withLayer();
@@ -107,10 +124,25 @@ public class Main extends Activity {
   void push(Page p){ if(!stack.isEmpty())top().close(); stack.add(p); present(p,1); }
   void pop(){ if(stack.size()<=1)return; Page p=stack.remove(stack.size()-1); p.dead=true; p.close(); present(top(),-1); }
   void selectTab(int n){
-    while(!stack.isEmpty()){ Page p=stack.remove(stack.size()-1); p.close(); if(p!=homePage&&p!=settingsPage)p.dead=true; }
-    tab=n; stack.add(n==0?homePage:settingsPage); present(top());
+    while(!stack.isEmpty()){ Page p=stack.remove(stack.size()-1); p.close(); if(!isTab(p))p.dead=true; }
+    tab=n; stack.add(tabs[n]); present(top());
   }
-  public void onBackPressed(){ if(stack.size()>1)pop(); else super.onBackPressed(); }
+  boolean isTab(Page p){ for(Page t:tabs)if(t==p)return true; return false; }
+  // Back: close the open tool, then return to Home, then leave the app.
+  void handleBack(){ if(stack.size()>1)pop(); else if(tab!=0)selectTab(0); else finish(); }
+  public void onBackPressed(){ handleBack(); }
+  // Apps targeting Android 13+ with predictive back never get onBackPressed(), so register a callback (via reflection: the build SDK is older).
+  void backCallback(){
+    if(Build.VERSION.SDK_INT<33)return;
+    try{
+      Class<?> cb=Class.forName("android.window.OnBackInvokedCallback"), disp=Class.forName("android.window.OnBackInvokedDispatcher");
+      Object proxy=java.lang.reflect.Proxy.newProxyInstance(cb.getClassLoader(),new Class<?>[]{cb},new java.lang.reflect.InvocationHandler(){
+        public Object invoke(Object p,java.lang.reflect.Method me,Object[] a){
+          String n=me.getName(); if(n.equals("onBackInvoked"))handleBack(); else if(n.equals("hashCode"))return Integer.valueOf(System.identityHashCode(p)); else if(n.equals("equals"))return Boolean.valueOf(p==a[0]); else if(n.equals("toString"))return "KaiBack"; return null; }});
+      Object d2=Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(this);
+      disp.getMethod("registerOnBackInvokedCallback",int.class,cb).invoke(d2,Integer.valueOf(0),proxy);
+    }catch(Throwable e){}
+  }
   protected void onResume(){ super.onResume(); if(!stack.isEmpty())top().open(); }
   protected void onPause(){ if(!stack.isEmpty())top().close(); super.onPause(); }
   public void onRequestPermissionsResult(int c,String[] p,int[] r){ if(!stack.isEmpty())top().perm(); }

@@ -1,0 +1,1 @@
+Trip map now shows your own location (blue dot) and follows you, even before recording.

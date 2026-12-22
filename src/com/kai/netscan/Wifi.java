@@ -1,5 +1,5 @@
 /*
- * Kai NetScan - Wi-Fi features ported to Java (modified, Dec 2026) from
+ * KaiNetScan - Wi-Fi features ported to Java (modified, Dec 2026) from
  * WiFiAnalyzer, Copyright (C) 2015-2026 VREM Software Development.
  * Licensed under the GNU General Public License v3 or later. No warranty. See LICENSE.
  */
@@ -161,7 +161,7 @@ class Wifi {
         c.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ open=a.bssid.equals(open)?"":a.bssid; render(); }});
       }
     }else if(tab==1){
-      card().addView(new Channels(list),m.lp(-1,m.dp(300),0));
+      card().addView(new Channels(list),m.lp(-1,m.dp(430),0));
     }else if(tab==2){
       for(AP a:list){
         LinearLayout c=card();
@@ -213,26 +213,70 @@ class Wifi {
   }
 
   class Channels extends View {
-    final List<AP> list; final Paint p=new Paint(1);
+    final List<AP> list; final Paint p=new Paint(1); float grow=0f; android.animation.ValueAnimator an;
     Channels(List<AP> l){ super(m); list=l; }
+    protected void onAttachedToWindow(){
+      super.onAttachedToWindow(); grow=0f; an=android.animation.ValueAnimator.ofFloat(0f,1f); an.setDuration(800); an.setInterpolator(new android.view.animation.DecelerateInterpolator(2f));
+      an.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener(){ public void onAnimationUpdate(android.animation.ValueAnimator v){ grow=((Float)v.getAnimatedValue()).floatValue(); invalidate(); }}); an.start();
+    }
+    protected void onDetachedFromWindow(){ if(an!=null)an.cancel(); super.onDetachedFromWindow(); }
+    int color(AP a){ if(a.connected)return Main.PRIMARY; int hh=Math.abs((a.bssid==null?a.ssid:a.bssid).hashCode())%360; return Theme.hsl(hh,.7f,Theme.light?.42f:.62f); }
+    Path hump(float x1,float x2,float h,float y){
+      float cx=(x1+x2)/2,hw=cx-x1; Path s=new Path(); s.moveTo(x1,h);
+      s.cubicTo(x1+hw*.55f,h,cx-hw*.45f,y,cx,y); s.cubicTo(cx+hw*.45f,y,x2-hw*.55f,h,x2,h); s.close(); return s;
+    }
     protected void onDraw(Canvas c){
-      float w=getWidth(),h=getHeight()-m.dp(20),left=m.dp(28);
-      int lo=band==0?2397:band==1?5150:5925, hi=band==0?2487:band==1?5895:7125;
-      p.setTextSize(m.dp(10)); p.setStrokeWidth(m.d);
-      for(int db=-90;db<=-30;db+=20){ float y=h*(-20-db)/80f; p.setColor(Main.alpha(Main.TEXT,0x22)); c.drawLine(left,y,w,y,p); p.setColor(Main.alpha(Main.TEXT,0x99)); c.drawText(""+db,0,y+m.dp(3),p); }
-      int step=band==0?1:band==1?16:32, first=band==0?1:band==1?36:1, last=band==0?13:band==1?164:225;
-      p.setTextAlign(Paint.Align.CENTER);
-      for(int ch=first;ch<=last;ch+=step){ int f=band==0?2407+ch*5:band==1?5000+ch*5:5950+ch*5; c.drawText(""+ch,left+(w-left)*(f-lo)/(hi-lo),h+m.dp(15),p); }
-      c.save(); c.clipRect(left,0,w,h+1);
-      for(AP a:list){
-        float k=(w-left)/(hi-lo), x1=left+(a.center-a.width/2f-lo)*k, x2=left+(a.center+a.width/2f-lo)*k, edge=Math.min(m.dp(10),(x2-x1)/4);
-        float y=h*Math.min(80,Math.max(0,-20-a.level))/80f;
-        Path s=new Path(); s.moveTo(x1,h); s.lineTo(x1+edge,y); s.lineTo(x2-edge,y); s.lineTo(x2,h);
-        p.setStyle(Paint.Style.FILL); p.setColor(a.connected?Main.alpha(Main.TEXT,0x44):Main.alpha(Main.TEXT,0x14)); c.drawPath(s,p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(m.d*(a.connected?2.5f:1)); p.setColor(a.connected?Main.TEXT:Main.alpha(Main.TEXT,0x88)); c.drawPath(s,p);
-        p.setStyle(Paint.Style.FILL); c.drawText(a.ssid,(x1+x2)/2,y-m.dp(3),p);
+      float w=getWidth(),h=getHeight()-m.dp(22),left=m.dp(2),top=m.dp(8),ph=h-top;
+      int blo=band==0?2397:band==1?5150:5925, bhi=band==0?2487:band==1?5895:7125, lo=blo, hi=bhi;
+      if(list.size()>0){
+        int mn=99999,mx=0; for(AP a:list){ mn=Math.min(mn,a.center-a.width/2); mx=Math.max(mx,a.center+a.width/2); }
+        lo=Math.max(blo-4,mn-1); hi=Math.min(bhi+4,mx+2);
+        int span=band==0?70:80; if(hi-lo<span){ int mid=(lo+hi)/2; lo=mid-span/2; hi=mid+span/2; if(lo<blo){ hi+=blo-lo; lo=blo; } if(hi>bhi){ lo-=hi-bhi; hi=bhi; } lo=Math.max(blo,lo); }
       }
-      c.restore(); p.setTextAlign(Paint.Align.LEFT);
+      int best=-100; for(AP a:list)best=Math.max(best,a.level); final int tp=Math.min(-30,(int)Math.ceil(best/10.0)*10+10), span=tp+100;
+      p.setTextSize(m.dp(10)); p.setStrokeWidth(m.d); p.setStyle(Paint.Style.STROKE); p.setTextAlign(Paint.Align.LEFT);
+      p.setPathEffect(new DashPathEffect(new float[]{m.dp(3),m.dp(5)},0));
+      for(int db=-40;db>=-80;db-=20){ if(db>=tp)continue; float y=top+ph*(tp-db)/span; p.setColor(Main.alpha(Main.TEXT,0x26)); c.drawLine(left,y,w,y,p); }
+      p.setPathEffect(null); p.setStyle(Paint.Style.FILL);
+      for(int db=-40;db>=-80;db-=20){ if(db>=tp)continue; float y=top+ph*(tp-db)/span; p.setColor(Main.alpha(Main.TEXT,0x88)); c.drawText(""+db,m.dp(2),y-m.dp(3),p); }
+      p.setTextAlign(Paint.Align.CENTER); p.setColor(Main.alpha(Main.TEXT,0xaa)); float lastX=-999;
+      for(int ch=1;ch<=233;ch++){
+        int f=band==0?2407+ch*5:band==1?5000+ch*5:5950+ch*5;
+        if(band==0&&ch>13)break;
+        if(band==1&&!((ch>=36&&ch<=64&&ch%4==0)||(ch>=100&&ch<=144&&ch%4==0)||(ch>=149&&ch<=165&&(ch-1)%4==0)))continue;
+        if(band==2&&(ch-1)%4!=0)continue;
+        if(f<lo||f>hi)continue; float x=left+(w-left)*(f-lo)/(hi-lo);
+        if(x-lastX<m.dp(band==0?18:30))continue; lastX=x; c.drawText(""+ch,x,h+m.dp(16),p);
+      }
+      p.setStyle(Paint.Style.STROKE); p.setColor(Main.alpha(Main.TEXT,0x44)); c.drawLine(left,h,w,h,p);
+      // weakest first so the strong networks sit in front; the connected one is last
+      List<AP> order=new ArrayList<AP>(list);
+      Collections.sort(order,new Comparator<AP>(){ public int compare(AP x,AP y){ if(x.connected!=y.connected)return x.connected?1:-1; return x.level-y.level; }});
+      c.save(); c.clipRect(left,0,w,h+m.d*2);
+      float k=(w-left)/(hi-lo); List<float[]> labels=new ArrayList<float[]>(); List<Object[]> todo=new ArrayList<Object[]>();
+      for(AP a:order){
+        float x1=left+(a.center-a.width/2f-lo)*k, x2=left+(a.center+a.width/2f-lo)*k;
+        float y=top+ph*Math.min(span,Math.max(0,tp-a.level))/(float)span; y=h-(h-y)*grow;
+        int col=color(a); Path s=hump(x1,x2,h,y);
+        p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0,y,0,h,Main.alpha(col,a.connected?0xcc:0x80),Main.alpha(col,0x06),Shader.TileMode.CLAMP)); c.drawPath(s,p); p.setShader(null);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeJoin(Paint.Join.ROUND);
+        if(a.connected){ p.setStrokeWidth(m.d*6); p.setColor(Main.alpha(col,0x33)); c.drawPath(s,p); }
+        p.setStrokeWidth(m.d*(a.connected?2.5f:1.5f)); p.setColor(Main.alpha(col,a.connected?0xff:0xdd)); c.drawPath(s,p);
+        todo.add(new Object[]{a,Float.valueOf((x1+x2)/2),Float.valueOf(y),Integer.valueOf(col)});
+      }
+      c.restore();
+      // labels: strongest first, skip any that would sit on top of one already drawn
+      Collections.sort(todo,new Comparator<Object[]>(){ public int compare(Object[] x,Object[] y){ AP a=(AP)x[0],b=(AP)y[0]; if(a.connected!=b.connected)return a.connected?-1:1; return b.level-a.level; }});
+      p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(m.dp(10.5f)); int shown=0;
+      for(Object[] t:todo){
+        AP a=(AP)t[0]; float cx=((Float)t[1]).floatValue(), y=((Float)t[2]).floatValue(); if(grow<.6f||shown>=8)break;
+        String name=a.ssid.length()>14?a.ssid.substring(0,13)+"\u2026":a.ssid; float tw=p.measureText(name)+m.dp(8), ly=y-m.dp(5);
+        float[] r={cx-tw/2,ly-m.dp(12),cx+tw/2,ly+m.dp(3)}; boolean hit=cx-tw/2<left||cx+tw/2>w;
+        for(float[] o:labels)if(r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]){ hit=true; break; }
+        if(hit)continue; labels.add(r); shown++;
+        p.setShadowLayer(m.dp(3),0,0,Main.BG); p.setColor(a.connected?Main.TEXT:Main.alpha(Main.TEXT,0xe0)); c.drawText(name,cx,ly,p); p.clearShadowLayer();
+      }
+      p.setTextAlign(Paint.Align.LEFT);
     }
   }
 

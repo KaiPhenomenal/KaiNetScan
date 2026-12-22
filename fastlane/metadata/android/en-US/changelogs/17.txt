@@ -1,0 +1,2 @@
+New layout: four tabs (Home, Tools, Mobile, Settings), a dashboard Home with quick actions and a live mobile signal card, tools as an icon grid, and drawn icons instead of emoji.
+Fixed: Back now closes the open tool and returns to Home instead of leaving the app.

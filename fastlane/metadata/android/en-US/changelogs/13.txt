@@ -1,0 +1,1 @@
+Icon now shows the full rounded-square logo.

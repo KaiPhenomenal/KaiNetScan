@@ -1,0 +1,1 @@
+New: Mobile network page (cell, band, signal), network event log, trip recording on a map with signal colours, KML and CSV export.
