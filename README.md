@@ -1,6 +1,6 @@
 # KaiNetScan
 
-Created by Phenomenal Kai (built with AI assistance).
+Created by Phenomenal Kai.
 
 A free, open-source network toolbox for Android. See who is on your Wi-Fi, test your connection, analyze nearby networks, track your mobile signal on a map, and scan for Bluetooth devices and GPS satellites, all in one app with a clean Material-style UI. No ads, no trackers, no accounts.
 
